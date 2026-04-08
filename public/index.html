@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARS — Réponses reçues</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C8102E; --dark: #1a1a1a; --mid: #555; --light: #f5f4f0;
+    --white: #fff; --border: #e0ddd6; --success: #2d6a4f;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--light); color: var(--dark); min-height: 100vh; }
+
+  header {
+    background: var(--dark); color: white; padding: 16px 32px;
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .logo { background: var(--red); font-family: 'DM Serif Display', serif; font-size: 20px; padding: 5px 12px; border-radius: 3px; }
+  .header-title { font-size: 16px; font-weight: 600; }
+  .header-sub { font-size: 13px; opacity: 0.6; }
+
+  .layout { display: grid; grid-template-columns: 320px 1fr; min-height: calc(100vh - 60px); }
+
+  /* SIDEBAR */
+  .sidebar { background: var(--white); border-right: 1px solid var(--border); overflow-y: auto; }
+  .sidebar-title {
+    padding: 20px 20px 12px; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px; color: var(--mid);
+    border-bottom: 1px solid var(--border);
+  }
+  .submission-item {
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    cursor: pointer; transition: background 0.15s;
+  }
+  .submission-item:hover { background: #fafaf8; }
+  .submission-item.active { background: #fde8ec; border-left: 3px solid var(--red); }
+  .sub-date { font-size: 12px; color: var(--mid); margin-bottom: 4px; }
+  .sub-logiciel { font-size: 14px; font-weight: 600; }
+  .sub-affaires { font-size: 12px; color: var(--mid); margin-top: 2px; }
+  .empty-list { padding: 32px 20px; text-align: center; color: var(--mid); font-size: 14px; line-height: 1.7; }
+
+  /* DETAIL */
+  .detail { padding: 36px; overflow-y: auto; }
+  .detail-placeholder {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100%; color: var(--mid); text-align: center; gap: 12px;
+  }
+  .detail-placeholder .icon { font-size: 48px; }
+
+  .detail-header { margin-bottom: 28px; }
+  .detail-header h2 { font-family: 'DM Serif Display', serif; font-size: 26px; font-weight: 400; margin-bottom: 6px; }
+  .detail-header .meta { font-size: 13px; color: var(--mid); }
+
+  .section-card { background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+  .section-card-header { padding: 14px 20px; background: #fafaf8; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mid); }
+  .field-row { display: grid; grid-template-columns: 200px 1fr; padding: 14px 20px; border-bottom: 1px solid #f5f3ee; gap: 16px; }
+  .field-row:last-child { border-bottom: none; }
+  .field-label { font-size: 12px; font-weight: 600; color: var(--mid); padding-top: 2px; line-height: 1.4; }
+  .field-value { font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+  .field-empty { color: #bbb; font-style: italic; }
+
+  .files-grid { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 20px; }
+  .file-chip {
+    background: #f0f0f0; border-radius: 20px; padding: 6px 14px;
+    font-size: 12px; font-weight: 500; color: var(--dark); display: flex; align-items: center; gap: 6px;
+  }
+
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+  .badge-yes { background: #e8f4ed; color: #1d5c38; }
+  .badge-no { background: #fde8ec; color: #c0001c; }
+
+  .refresh-btn {
+    margin: 20px; padding: 10px 16px; background: var(--dark); color: white;
+    border: none; border-radius: 8px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 600; width: calc(100% - 40px);
+  }
+  .refresh-btn:hover { background: #333; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ARS</div>
+  <div>
+    <div class="header-title">Réponses reçues — Formulaire de Validation</div>
+    <div class="header-sub">Consultez les réponses envoyées par vos clients</div>
+  </div>
+</header>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-title">Soumissions</div>
+    <button class="refresh-btn" onclick="loadList()">🔄 Actualiser</button>
+    <div id="subList"><div class="empty-list">Chargement…</div></div>
+  </div>
+  <div class="detail" id="detail">
+    <div class="detail-placeholder">
+      <div class="icon">📋</div>
+      <div style="font-size:16px;font-weight:600">Sélectionnez une soumission</div>
+      <div style="font-size:14px">Les réponses de votre client apparaîtront ici.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const LABELS = {
+  compta_logiciel: 'Logiciel comptable',
+  compta_format: 'Format fichier intégration',
+  compta_codes: 'Codes comptables',
+  bct_source: 'Source taux BCT',
+  bct_source_detail: 'Détail source BCT',
+  bct_freq: 'Fréquence cours de change',
+  templates_exist: 'Templates documents',
+  nb_affaires: 'Nombre affaires actives',
+  rubriques_exist: 'Tableau rubriques comptes',
+  situation_freq: 'Fréquence situations',
+  val_4steps: 'Validation flux 4 étapes',
+  val_lettrage: 'Validation lettrage partiel',
+  val_renewal: 'Alerte renouvellement',
+  val_cashcall: 'Notification cash call',
+  backup_pref: 'Préférence sauvegarde',
+  commentaires: 'Commentaires',
+};
+
+const FILE_LABELS = {
+  compta_file: '📊 Fichier comptable',
+  docs_file: '📄 Modèles de documents',
+  cedantes_file: '🏢 Liste Cédantes',
+  reassureurs_file: '🌍 Liste Réassureurs',
+  affaires_file: '📁 Exemples d\'affaires',
+  rubriques_file: '🗂️ Tableau Rubriques',
+};
+
+const CHECKLIST_LABELS = [
+  'Format fichier comptable','Numéros comptes','Taux BCT','Templates documents',
+  'Liste cédantes','Liste réassureurs','Affaire facultative exemple',
+  'Traité exemple','Tableau rubriques','Préférence backup'
+];
+
+async function loadList() {
+  const res = await fetch('/submissions');
+  const list = await res.json();
+  const el = document.getElementById('subList');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-list">Aucune soumission reçue.<br><br>Envoyez le formulaire à votre client et revenez ici.</div>';
+    return;
+  }
+  el.innerHTML = list.map(s => `
+    <div class="submission-item" onclick="loadDetail('${s.id}', this)">
+      <div class="sub-date">${new Date(s.submitted_at).toLocaleString('fr-FR')}</div>
+      <div class="sub-logiciel">${s.logiciel}</div>
+      <div class="sub-affaires">Affaires : ${s.nb_affaires}</div>
+    </div>
+  `).join('');
+}
+
+async function loadDetail(id, el) {
+  document.querySelectorAll('.submission-item').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+
+  const res = await fetch(`/submissions/${id}`);
+  const data = await res.json();
+  const { formData, users } = data;
+
+  const detail = document.getElementById('detail');
+  detail.innerHTML = `
+    <div class="detail-header">
+      <h2>Réponses du ${new Date(data.submitted_at).toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' })}</h2>
+      <div class="meta">ID : ${data.id}</div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-card-header">1 — Intégration Comptable</div>
+      ${fieldRow('compta_logiciel', formData)}
+      ${fieldRow('compta_format', formData)}
+      ${fieldRow('compta_codes', formData)}
+      ${filesRow('compta_file', formData)}
+    </div>
+
+    <div class="section-card">
+      <div class="section-card-header">2 — Cours de Change (BCT)</div>
+      ${fieldRow('bct_source', formData)}
+      ${fieldRow('bct_source_detail', formData)}
+      ${fieldRow('bct_freq', formData)}
+    </div>
+
+    <div class="section-card">
+      <div class="section-card-header">3 — Modèles de Documents</div>
+      ${fieldRow('templates_exist', formData)}
+      ${filesRow('docs_file', formData)}
+    </div>
+
+    <div class="section-card">
+      <div class="section-card-header">4 — Données de Référence</div>
+      ${fieldRow('nb_affaires', formData)}
+      ${filesRow('cedantes_file', formData)}
+      ${filesRow('reassureurs_file', formData)}
+      ${filesRow('affaires_file', formData)}
+    </div>
+
+    <div class="section-card">
+      <div class="section-card-header">5 — Traités — Rubriques</div>
+      ${fieldRow('rubriques_exist', formData)}
+      ${fieldRow('situation_freq', formData)}
+      ${filesRow('rubriques_file', formData)}
+    </div>
+
+    <div class="section-card">
+      <div class="section-card-header">6 — Validation Métier</div>
+      ${fieldRow('val_4steps', formData)}
+      ${fieldRow('val_lettrage', formData)}
+      ${fieldRow('val_renewal', formData)}
+      ${fieldRow('val_cashcall', formData)}
+    </div>
+
+    <div class="section-card">
+      <div class="section-card-header">7 — Checklist Données</div>
+      <div class="field-row" style="grid-template-columns:1fr">
+        ${CHECKLIST_LABELS.map((l, i) => {
+          const checked = formData['chk' + (i+1)];
+          return `<div style="padding:4px 0;font-size:14px">${checked ? '✅' : '⬜'} ${l}</div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-card-header">8 — Utilisateurs & Préférences</div>
+      ${(users || []).filter(u => u && (u.name || u.email)).map(u => `
+        <div class="field-row">
+          <div class="field-label">👤 Utilisateur</div>
+          <div class="field-value">${u.name || '—'} &nbsp;·&nbsp; ${u.email || '—'} &nbsp;·&nbsp; <em>${u.role || '—'}</em></div>
+        </div>
+      `).join('') || '<div class="field-row"><div class="field-value field-empty">Aucun utilisateur renseigné</div></div>'}
+      ${fieldRow('backup_pref', formData)}
+      ${fieldRow('commentaires', formData)}
+    </div>
+  `;
+}
+
+function fieldRow(key, formData) {
+  const val = formData?.[key];
+  return `<div class="field-row">
+    <div class="field-label">${LABELS[key] || key}</div>
+    <div class="field-value ${!val ? 'field-empty' : ''}">${val || 'Non renseigné'}</div>
+  </div>`;
+}
+
+function filesRow(key, formData) {
+  const count = formData?.[key + '_count'];
+  const label = FILE_LABELS[key] || key;
+  if (!count) return `<div class="field-row">
+    <div class="field-label">${label}</div>
+    <div class="field-value field-empty">Aucun fichier</div>
+  </div>`;
+  return `<div class="field-row">
+    <div class="field-label">${label}</div>
+    <div class="field-value"><span class="badge badge-yes">✅ ${count} fichier(s) reçu(s) — voir dossier submissions/</span></div>
+  </div>`;
+}
+
+loadList();
+</script>
+</body>
+</html>
